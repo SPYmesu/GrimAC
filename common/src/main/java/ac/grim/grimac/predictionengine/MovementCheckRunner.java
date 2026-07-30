@@ -53,6 +53,8 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import org.jetbrains.annotations.NotNull;
 
 public class MovementCheckRunner extends GrimProcessor {
+    // Magic number to stop people from crashing the server
+    public static final int MAX_MOVEMENT_PER_TICK = 16;
     // Averaged over 500 predictions (Defaults set slightly above my 3600x results)
     public static double predictionNanos = 0.3 * 1e6;
     // Averaged over 20000 predictions
@@ -162,8 +164,8 @@ public class MovementCheckRunner extends GrimProcessor {
             // So by going forwards 0.05 blocks, we can determine if the player was influenced by this
 
             // actualMovement is still last tick's here, the edge cuts this tick's movement
-            double movedX = GrimMath.clamp(player.x - player.lastX, -16, 16);
-            double movedZ = GrimMath.clamp(player.z - player.lastZ, -16, 16);
+            double movedX = GrimMath.clamp(player.x - player.lastX, -MAX_MOVEMENT_PER_TICK, MAX_MOVEMENT_PER_TICK);
+            double movedZ = GrimMath.clamp(player.z - player.lastZ, -MAX_MOVEMENT_PER_TICK, MAX_MOVEMENT_PER_TICK);
             double posX = Math.max(0.05, movedX + 0.05);
             double posZ = Math.max(0.05, movedZ + 0.05);
             double negX = Math.min(-0.05, movedX - 0.05);
